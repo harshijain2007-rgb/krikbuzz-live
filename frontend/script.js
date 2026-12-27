@@ -1,4 +1,4 @@
-
+const API_URL = "https://krikbuzz-live-tyu5.onrender.com";
 let runs = 0;
 let wickets = 0;
 let balls = 0;
@@ -64,7 +64,7 @@ function addRecentBall(label, type, isLegal) {
 async function playBall(run) {
     try {
         const response = await fetch(
-            `http://127.0.0.1:8000/api/match/demo/ball/${run}`,
+            `http://https://krikbuzz-live-tyu5.onrender.com/api/match/demo/ball/${run}`,
             {
                 method: "POST"
             }
@@ -90,7 +90,7 @@ async function playBall(run) {
 async function playWicket() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/match/demo/wicket",
+            "http://https://krikbuzz-live-tyu5.onrender.com/api/match/demo/wicket",
             { method: "POST" }
         );
 
@@ -112,7 +112,7 @@ async function playWicket() {
 async function playExtra() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/match/demo/wide",
+            "http://https://krikbuzz-live-tyu5.onrender.com/api/match/demo/wide",
             { method: "POST" }
         );
 
@@ -132,7 +132,7 @@ async function playExtra() {
 }
 async function testBackend() {
     try {
-        const response = await fetch("http://127.0.0.1:8000/");
+        const response = await fetch(`${API_URL}/`);
 
         const data = await response.json();
 
@@ -146,9 +146,7 @@ async function testBackend() {
 testBackend();
 async function loadMatch() {
     try {
-        const response = await fetch(
-            "http://127.0.0.1:8000/api/match/demo"
-        );
+        const response = await fetch(`${API_URL}/api/match/demo`);
 
         const match = await response.json();
 
@@ -169,7 +167,7 @@ loadMatch();
 async function refreshLiveMatch() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/match/demo"
+            "http://https://krikbuzz-live-tyu5.onrender.com/api/match/demo"
         );
 
         const match = await response.json();
@@ -219,7 +217,7 @@ let matchSocket;
 
 function connectMatchSocket() {
     matchSocket = new WebSocket(
-        `ws://127.0.0.1:8000/ws/match/demo?last_seq=${lastSequence}`
+        `wss://krikbuzz-live-tyu5.onrender.com/ws/match/demo?last_seq=${lastSequence}`
     );
 
     matchSocket.onopen = function() {
@@ -314,7 +312,7 @@ async function askTheMatch() {
     try {
 
         const response = await fetch(
-            "http://127.0.0.1:8000/api/ask",
+            "`${API_URL}/api/ask`",
             {
                 method: "POST",
                 headers: {
@@ -356,7 +354,7 @@ async function askTheMatch() {
 // SHARED AUTHENTICATION AND FAN CHAT
 // ========================================
 
-const API_URL = "http://127.0.0.1:8000";
+
 
 let chatToken = sessionStorage.getItem("token");
 let chatSocket = null;
@@ -466,7 +464,7 @@ function connectChatSocket() {
     }
 
     const wsURL =
-        `ws://127.0.0.1:8000/ws/chat?token=${encodeURIComponent(chatToken)}`;
+        `wss://krikbuzz-live-tyu5.onrender.com/ws/chat?token=${chatToken}`;
 
     chatSocket = new WebSocket(wsURL);
 
