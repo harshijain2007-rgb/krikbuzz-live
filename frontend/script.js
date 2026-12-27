@@ -312,7 +312,7 @@ async function askTheMatch() {
     try {
 
         const response = await fetch(
-            "`${API_URL}/api/ask`",
+            `${API_URL}/api/ask`,
             {
                 method: "POST",
                 headers: {
@@ -407,7 +407,12 @@ async function loginUser() {
             body: JSON.stringify({ username, password })
         });
 
-        const data = await response.json();
+        const responseText = await response.text();
+
+console.log("Ask API status:", response.status);
+console.log("Ask API response:", responseText);
+
+const data = JSON.parse(responseText);
 
         if (!response.ok) {
             throw new Error(data.detail || "Login failed.");
