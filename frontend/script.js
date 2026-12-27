@@ -399,7 +399,8 @@ async function loginUser() {
     status.textContent = "Logging in...";
 
     try {
-        const response = await fetch(`${API_URL}/api/auth/login`, {
+        const response = await fetch(
+    `${API_URL}/api/ask`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
