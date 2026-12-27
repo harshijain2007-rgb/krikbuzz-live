@@ -100,7 +100,37 @@ def hash_password(password):
 def verify_password(password, hashed_password):
     return password_context.verify(password, hashed_password)
 
+# CREATE DEPLOYED ADMIN FROM ENVIRONMENT VARIABLES
 
+def initialize_admin_from_env():
+
+    username = os.getenv("ADMIN_USERNAME", "").strip()
+    password = os.getenv("ADMIN_PASSWORD", "")
+
+    if not username or not password:
+        print("Admin setup skipped: environment variables missing.")
+        return
+
+    if len(username) < 3 or len(password) < 12:
+        raise ValueError(
+            "Admin username must have 3+ characters "
+            "and password must have 12+ characters."
+        )
+
+    hashed = hash_password(password)
+
+    with sqlite3.connect(DB_PATH) as db:
+        db.execute("""
+            INSERT INTO users (username, password_hash, role)
+            VALUES (?, ?, 'admin')
+            ON CONFLICT(username) DO UPDATE SET
+                password_hash = excluded.password_hash,
+                role = 'admin'
+        """, (username, hashed))
+
+        db.commit()
+
+    print("Configured admin account is ready.")
 # TOKEN FUNCTIONS
 
 def create_access_token(user_id, username, role):

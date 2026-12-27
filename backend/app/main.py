@@ -1,5 +1,5 @@
 from app.auth import router as auth_router
-from app.auth import initialize_auth_database
+from app.auth import initialize_auth_database, initialize_admin_from_env
 from pydantic import BaseModel
 from app.auth import get_current_user, get_admin_user
 from app.chat import chat_router, initialize_chat_database
@@ -503,9 +503,9 @@ async def simulate_match():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-
     initialize_database()
     initialize_auth_database()
+    initialize_admin_from_env()
     initialize_predictions_database()
     load_saved_deliveries()
     initialize_chat_database()
