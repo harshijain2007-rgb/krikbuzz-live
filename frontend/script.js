@@ -132,7 +132,7 @@ async function playExtra() {
 }
 async function testBackend() {
     try {
-        const response = await fetch(`${API_URL}/`);
+        const response = await fetch(`${API_URL}/api/ask`);
 
         const data = await response.json();
 
