@@ -506,6 +506,9 @@ def home():
 def health():
     return {"status": "healthy"}
 
+@app.get("/api/health")
+def api_health():
+    return {"status": "ok"}
 
 @app.get("/api/match/demo")
 def get_match():
