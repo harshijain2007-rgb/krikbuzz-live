@@ -1,0 +1,473 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080f1e">
+
+    <title>Krikbuzz Live | Cricket Centre</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- LOGIN SCREEN -->
+    <section class="login-section" id="loginScreen">
+
+    <div class="login-card">
+
+        <h1>KRIKBUZZ LIVE</h1>
+        <p id="authSubtitle">Sign in to continue</p>
+
+        <div id="loginForm">
+
+            <input
+                type="text"
+                id="loginUsername"
+                placeholder="Username"
+            >
+
+            <input
+                type="password"
+                id="loginPassword"
+                placeholder="Password"
+            >
+
+            <button onclick="loginUser()">Login</button>
+
+            <p>
+                New here?
+                <a href="#" onclick="showRegister(); return false;">
+                    Create an account
+                </a>
+            </p>
+
+        </div>
+
+        <div id="registerForm" hidden>
+
+            <input
+                type="text"
+                id="registerUsername"
+                placeholder="Choose a username"
+            >
+
+            <input
+                type="password"
+                id="registerPassword"
+                placeholder="Choose a password"
+            >
+
+            <button onclick="registerUser()">Create Account</button>
+
+            <p>
+                Already registered?
+                <a href="#" onclick="showLogin(); return false;">
+                    Login
+                </a>
+            </p>
+
+        </div>
+
+        <p id="loginStatus"></p>
+
+    </div>
+
+</section>
+
+
+    <!-- MAIN APPLICATION -->
+    <div class="app-shell" id="appShell" hidden>
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+
+            <div class="sidebar-brand">
+                <h2>🏏 KRIKBUZZ</h2>
+                <span>LIVE CRICKET CENTRE</span>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Main navigation">
+
+                <button class="nav-item active" data-view="home">
+                    <span>⌂</span> Home
+                </button>
+
+                <button class="nav-item" data-view="predictions">
+                    <span>🎯</span> Predictions
+                </button>
+
+                <button class="nav-item" data-view="leaderboard">
+                    <span>🏆</span> Leaderboard
+                </button>
+
+                <button class="nav-item" data-view="ask">
+                    <span>🤖</span> Ask the Match
+                </button>
+
+                <button class="nav-item" data-view="fan-zone">
+                    <span>💬</span> Fan Zone
+                </button>
+
+                <button class="nav-item" data-view="history">
+                    <span>◷</span> Match History
+                </button>
+
+                <button class="nav-item" data-view="profile">
+                    <span>◉</span> Profile
+                </button>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <button class="nav-item logout-button"
+                        onclick="logoutChat()">
+                    <span>↪</span> Logout
+                </button>
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOP BAR -->
+            <header class="topbar">
+
+                <button id="menuToggle"
+                        class="menu-toggle"
+                        type="button"
+                        aria-label="Toggle navigation">
+                    ☰
+                </button>
+
+                <div>
+                    <p class="topbar-label">KRIKBUZZ LIVE</p>
+                    <h2 id="pageTitle">Home</h2>
+                </div>
+
+                <div class="topbar-user">
+                    <span class="live-indicator"></span>
+                    <span id="headerUsername">Fan</span>
+                </div>
+
+            </header>
+
+
+            <!-- HOME VIEW -->
+            <section class="page-view active" id="view-home">
+
+                <div class="welcome-section">
+                    <p class="eyebrow">LIVE CRICKET EXPERIENCE</p>
+                    <h1>Welcome to the game.</h1>
+                    <p>Follow every delivery. Feel every moment.</p>
+                </div>
+
+
+                <!-- LIVE SCOREBOARD -->
+                <section class="match-card">
+
+                    <div class="match-card-header">
+                        <div>
+                            <p class="live">● LIVE MATCH</p>
+                            <p class="match-info">
+                                INTERNATIONAL CRICKET · DEMO
+                            </p>
+                        </div>
+
+                        <span class="match-tag">LIVE</span>
+                    </div>
+
+                    <div class="match-heading">
+                        <h2>INDIA <span>VS</span> AUSTRALIA</h2>
+                    </div>
+
+                    <div class="score-container">
+
+                        <div class="team-score">
+                            <h3>🇮🇳 India</h3>
+                            <p id="score">0/0</p>
+                            <p id="overs">0.0 Overs</p>
+                        </div>
+
+                        <div class="team-score">
+                            <h3>🇦🇺 Australia</h3>
+                            <p>Yet to bat</p>
+                        </div>
+
+                    </div>
+
+                    <div class="match-footer">
+                        <span>Live scoreboard</span>
+                        <span>Ball-by-ball updates</span>
+                    </div>
+
+                </section>
+
+
+                <!-- COMMENTARY -->
+                <section class="updates">
+
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">LIVE FEED</p>
+                            <h2>Ball-by-ball Commentary</h2>
+                        </div>
+                    </div>
+
+                    <p id="commentary">
+                        Waiting for the first ball...
+                    </p>
+
+                    <h3 class="recent-title">THIS OVER</h3>
+
+                    <div id="recentBalls" class="recent-balls">
+                        <span class="ball">-</span>
+                    </div>
+
+                </section>
+
+
+                <!-- HOME FAN CHAT PREVIEW -->
+                <section class="home-chat-preview">
+                    <h2>Join the conversation</h2>
+                    <p>Share the excitement with cricket fans.</p>
+
+                    <button type="button"
+                            onclick="showView('fan-zone')">
+                        Enter Fan Zone →
+                    </button>
+                </section>
+
+
+                
+
+            </section>
+
+
+            <!-- PREDICTIONS VIEW -->
+            <section class="page-view" id="view-predictions">
+
+                <div class="page-intro">
+                    <p class="eyebrow">MAKE YOUR CALL</p>
+                    <h1>Predict the Next Over</h1>
+                    <p>How many runs will India score?</p>
+                </div>
+
+                <section class="prediction-section">
+
+                    <div class="prediction-options">
+                        <button onclick="submitPrediction('0-5')">
+                            0–5 Runs
+                        </button>
+
+                        <button onclick="submitPrediction('6-10')">
+                            6–10 Runs
+                        </button>
+
+                        <button onclick="submitPrediction('11-15')">
+                            11–15 Runs
+                        </button>
+
+                        <button onclick="submitPrediction('16+')">
+                            16+ Runs
+                        </button>
+                    </div>
+
+                    <p id="predictionStatus"
+                       role="status"
+                       aria-live="polite">
+                        Log in to submit your prediction.
+                    </p>
+
+                    <h3>Your Predictions</h3>
+
+                    <div id="myPredictions">
+                        No predictions loaded yet.
+                    </div>
+
+                </section>
+
+            </section>
+
+
+            <!-- LEADERBOARD VIEW -->
+            <section class="page-view" id="view-leaderboard">
+
+                <div class="page-intro">
+                    <p class="eyebrow">THE TOP FANS</p>
+                    <h1>Leaderboard</h1>
+                    <p>See who's making the smartest predictions.</p>
+                </div>
+
+                <section class="leaderboard-section">
+                    <div id="leaderboard">
+                        Leaderboard loading...
+                    </div>
+                </section>
+
+            </section>
+
+
+            <!-- ASK THE MATCH VIEW -->
+            <section class="page-view" id="view-ask">
+
+                <div class="page-intro">
+                    <p class="eyebrow">YOUR AI MATCH ASSISTANT</p>
+                    <h1>Ask the Match</h1>
+                    <p>Questions about the game? Let's find out.</p>
+                </div>
+
+                <section class="ask-match">
+
+                    <div class="ask-input-container">
+
+                        <input
+                            type="text"
+                            id="matchQuestion"
+                            placeholder="e.g. What is the current score?"
+                            aria-label="Ask a question about the match"
+                        >
+
+                        <button id="askButton"
+                                onclick="askTheMatch()">
+                            Ask
+                        </button>
+
+                    </div>
+
+                    <p id="askStatus"
+                       role="status"
+                       aria-live="polite">
+                    </p>
+
+                    <div id="askAnswer" class="ask-answer">
+                        Your answers will appear here.
+                    </div>
+
+                </section>
+
+            </section>
+
+
+            <!-- FAN ZONE VIEW -->
+            <section class="page-view" id="view-fan-zone">
+
+                <div class="page-intro">
+                    <p class="eyebrow">THE FAN COMMUNITY</p>
+                    <h1>Fan Zone</h1>
+                    <p>Cricket is better when we experience it together.</p>
+                </div>
+
+                <section class="fan-chat">
+
+                    <div id="chatLogin">
+                        <h3>Fan Login</h3>
+
+                        <input
+                            type="text"
+                            id="chatUsername"
+                            placeholder="Username"
+                        >
+
+                        <input
+                            type="password"
+                            id="chatPassword"
+                            placeholder="Password"
+                        >
+
+                        <button onclick="loginChat()">Login</button>
+
+                        <p id="chatStatus"
+                           role="status"
+                           aria-live="polite">
+                        </p>
+                    </div>
+
+                    <div id="chatArea" hidden>
+
+                        <p id="loggedInUser"></p>
+
+                        <div id="chatMessages"
+                             class="chat-messages"
+                             role="log"
+                             aria-live="polite"
+                             aria-label="Live fan messages">
+                            Loading messages...
+                        </div>
+
+                        <form id="chatForm">
+
+                            <input
+                                type="text"
+                                id="chatMessage"
+                                maxlength="500"
+                                placeholder="Write a message..."
+                                required
+                            >
+
+                            <button type="submit">Send</button>
+
+                        </form>
+
+                        <p id="chatFeedback"
+                           role="status"
+                           aria-live="polite">
+                        </p>
+
+                    </div>
+
+                </section>
+
+            </section>
+
+
+            <!-- MATCH HISTORY VIEW -->
+            <section class="page-view" id="view-history">
+
+                <div class="page-intro">
+                    <p class="eyebrow">LOOK BACK</p>
+                    <h1>Match History</h1>
+                    <p>Explore previous match information.</p>
+                </div>
+
+                <section class="history-section">
+                    <div id="matchHistory">
+                        Match history will appear here.
+                    </div>
+                </section>
+
+            </section>
+
+
+            <!-- PROFILE VIEW -->
+            <section class="page-view" id="view-profile">
+
+                <div class="page-intro">
+                    <p class="eyebrow">YOUR ACCOUNT</p>
+                    <h1>My Profile</h1>
+                    <p>Your Krikbuzz account information.</p>
+                </div>
+
+                <section class="profile-section">
+                    <h2>Fan Profile</h2>
+                    <p id="profileUsername">Welcome, Fan!</p>
+                    <p>Account type: Fan</p>
+                </section>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <script src="script.js"></script>
+
+</body>
+</html>
