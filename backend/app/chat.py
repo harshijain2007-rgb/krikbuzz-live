@@ -35,6 +35,8 @@ message_times = defaultdict(list)
 # Request model
 class ChatRequest(BaseModel):
     message: str
+class CompetitionChatRequest(BaseModel):
+    text: str
 
 
 # Database initialization
@@ -182,6 +184,7 @@ async def send_chat_message(
     return chat_data
 
 
+
 # Authenticated chat WebSocket
 @chat_router.websocket("/ws/chat")
 async def chat_socket(websocket: WebSocket):
@@ -218,20 +221,39 @@ async def chat_socket(websocket: WebSocket):
         return
 
     await websocket.accept()
-
     chat_connections.add(websocket)
 
     try:
-
         await websocket.send_json({
             "type": "history",
             "messages": get_recent_messages()
         })
 
-        # HTTP handles sending messages.
-        # WebSocket handles live broadcasting.
         while True:
             await websocket.receive_text()
 
     except WebSocketDisconnect:
         chat_connections.discard(websocket)
+
+    except Exception as e:
+        print("Chat WebSocket error:", e)
+        chat_connections.discard(websocket)
+
+
+class CompetitionChatRequest(BaseModel):
+    text: str
+
+
+@chat_router.post("/api/matches/{match_id}/chat")
+async def competition_chat(
+    match_id: str,
+    data: CompetitionChatRequest,
+    user=Depends(get_current_user)
+):
+    if match_id != "demo":
+        raise HTTPException(status_code=404, detail="Match not found")
+
+    return await send_chat_message(
+        ChatRequest(message=data.text),
+        user
+    )

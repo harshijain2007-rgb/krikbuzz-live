@@ -1,7 +1,7 @@
 from app.auth import router as auth_router
 from app.auth import initialize_auth_database
 from pydantic import BaseModel
-from app.auth import get_current_user
+from app.auth import get_current_user, get_admin_user
 from app.chat import chat_router, initialize_chat_database
 import asyncio
 import random
@@ -103,7 +103,9 @@ VALID_BUCKETS = ["0-5", "6-10", "11-15", "16+"]
 
 
 def score_predictions(over_number, actual_runs):
+
     with sqlite3.connect(DB_PATH) as db:
+
         rows = db.execute(
             """
             SELECT id, bucket
@@ -114,16 +116,31 @@ def score_predictions(over_number, actual_runs):
         ).fetchall()
 
         for prediction_id, bucket in rows:
-            predicted = VALID_BUCKETS.index(bucket)
 
-            if actual_runs <= 5:
-                actual = 0
-            elif actual_runs <= 10:
-                actual = 1
-            elif actual_runs <= 15:
-                actual = 2
+            if bucket == "11+":
+                predicted = 2
+                actual = 2 if actual_runs >= 11 else (
+                    1 if actual_runs >= 6 else 0
+                )
+
             else:
-                actual = 3
+                bucket_map = {
+                    "0-5": 0,
+                    "6-10": 1,
+                    "11-15": 2,
+                    "16+": 3
+                }
+
+                predicted = bucket_map[bucket]
+
+                if actual_runs <= 5:
+                    actual = 0
+                elif actual_runs <= 10:
+                    actual = 1
+                elif actual_runs <= 15:
+                    actual = 2
+                else:
+                    actual = 3
 
             if predicted == actual:
                 points = 10
@@ -142,7 +159,6 @@ def score_predictions(over_number, actual_runs):
             )
 
         db.commit()
-
 
 # PREDICTIONS DATABASE
 
@@ -235,6 +251,7 @@ match_state = {
 deliveries = []
 sequence = 0
 connections = set()
+contract_connections = set()
 delivery_lock = asyncio.Lock()
 
 
@@ -343,6 +360,14 @@ async def record_delivery(
 
     async with delivery_lock:
 
+        # Sync sequence with the database before creating a new delivery
+     
+        with sqlite3.connect(DB_PATH) as db:
+         row = db.execute(
+        "SELECT COALESCE(MAX(sequence), 0) FROM deliveries"
+    ).fetchone()
+
+        sequence = max(sequence, row[0])
         next_sequence = sequence + 1
         over_number = match_state["balls"] // 6
 
@@ -416,9 +441,26 @@ async def record_delivery(
         for connection in disconnected:
           connections.discard(connection)
 
-        #asyncio.create_task(
-       # generate_and_broadcast_commentary(delivery)
-#)
+        asyncio.create_task(
+        generate_and_broadcast_commentary(delivery)
+)        # Competition WebSocket format
+        competition_message = {
+            "type": "ball",
+            "seq": delivery["sequence"],
+            **delivery,
+            "match": get_match_data()
+        }
+
+        disconnected = []
+
+        for connection in contract_connections.copy():
+            try:
+                await connection.send_json(competition_message)
+            except Exception:
+                disconnected.append(connection)
+
+        for connection in disconnected:
+            contract_connections.discard(connection)
 
         return delivery
 # AUTOMATIC MATCH SIMULATOR
@@ -699,4 +741,183 @@ async def ask_the_match(data: AskRequest):
     return {
         "question": data.question,
         "answer": answer
+    }
+# ==========================================
+# COMPETITION API COMPATIBILITY ROUTES
+
+
+@app.get("/api/matches")
+def competition_matches():
+    return [{
+        **get_match_data(),
+        "id": "demo"
+    }]
+
+
+@app.get("/api/matches/{match_id}/balls")
+def competition_balls(match_id: str, since: int = 0):
+
+    if match_id != "demo":
+        raise HTTPException(status_code=404, detail="Match not found")
+
+    return {
+        "balls": [
+            {
+                **ball,
+                "seq": ball["sequence"]
+            }
+            for ball in deliveries
+            if ball["sequence"] > since
+        ]
+    }
+
+
+# Competition WebSocket
+@app.websocket("/ws")
+async def competition_match_socket(websocket: WebSocket):
+
+    match_id = websocket.query_params.get("matchId", "demo")
+    since = int(websocket.query_params.get("since", "0"))
+
+    if match_id != "demo":
+        await websocket.close(code=1008)
+        return
+
+    await websocket.accept()
+
+    try:
+        async with delivery_lock:
+
+            missed = [
+                ball for ball in deliveries
+                if ball["sequence"] > since
+            ]
+
+            for ball in missed:
+                await websocket.send_json({
+                    "type": "ball",
+                    "seq": ball["sequence"],
+                    **ball,
+                    "match": get_match_data()
+                })
+
+            contract_connections.add(websocket)
+
+        while True:
+            await websocket.receive_text()
+
+    except WebSocketDisconnect:
+        contract_connections.discard(websocket)
+
+    except Exception as error:
+        print("COMPETITION WEBSOCKET ERROR:", repr(error))
+        contract_connections.discard(websocket)
+
+
+# Competition predictions
+class CompetitionPredictionRequest(BaseModel):
+    innings: int
+    over: int
+    bucket: str
+
+
+@app.post("/api/matches/{match_id}/predictions")
+def competition_prediction(
+    match_id: str,
+    data: CompetitionPredictionRequest,
+    user=Depends(get_current_user)
+):
+
+    if match_id != "demo":
+        raise HTTPException(status_code=404, detail="Match not found")
+
+    if data.innings != 1:
+        raise HTTPException(
+            status_code=400,
+            detail="Only the first innings is available in the demo match"
+        )
+
+    if data.bucket not in ["0-5", "6-10", "11+"]:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid prediction bucket"
+        )
+
+    current_over = match_state["balls"] // 6
+
+    if data.over < current_over:
+        raise HTTPException(
+            status_code=400,
+            detail="This over has already started or finished"
+        )
+
+    if data.over > current_over + 1:
+        raise HTTPException(
+            status_code=400,
+            detail="Predictions are only available for the current or next over"
+        )
+
+    try:
+        with sqlite3.connect(DB_PATH) as db:
+            db.execute(
+                """
+                INSERT INTO predictions
+                (user_id, over_number, bucket)
+                VALUES (?, ?, ?)
+                """,
+                (user["id"], data.over, data.bucket)
+            )
+            db.commit()
+
+    except sqlite3.IntegrityError:
+        raise HTTPException(
+            status_code=409,
+            detail="You have already predicted for this over"
+        )
+
+    return {
+        "message": "Prediction submitted",
+        "innings": data.innings,
+        "over": data.over,
+        "bucket": data.bucket,
+        "status": "pending"
+    }
+
+
+@app.get("/api/matches/{match_id}/leaderboard")
+def competition_leaderboard(match_id: str):
+
+    if match_id != "demo":
+        raise HTTPException(status_code=404, detail="Match not found")
+
+    return prediction_leaderboard()
+
+
+# Competition Ask the Match
+@app.post("/api/matches/{match_id}/ask")
+async def competition_ask(match_id: str, data: AskRequest):
+
+    if match_id != "demo":
+        raise HTTPException(status_code=404, detail="Match not found")
+
+    return await ask_the_match(data)
+
+
+# Admin-only simulation endpoint
+@app.post("/api/matches/{match_id}/simulate")
+async def competition_simulate(
+    match_id: str,
+    user=Depends(get_admin_user)
+):
+
+    if match_id != "demo":
+        raise HTTPException(status_code=404, detail="Match not found")
+
+    outcome = random.choice([0, 1, 2, 3, 4, 6])
+
+    delivery = await record_delivery(outcome, str(outcome))
+
+    return {
+        "message": "Delivery simulated",
+        "delivery": delivery
     }

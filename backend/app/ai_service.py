@@ -101,42 +101,34 @@ def ask_match(question, match_facts):
         print("Ask the Match AI error:", error)
         return "Sorry, Ask the Match is temporarily unavailable."
     
+
 def ask_match_fallback(question, facts):
 
     q = question.lower().strip().rstrip("?.!")
 
-    if q in [
-        "what is the current score",
-        "what's the current score",
-        "what is the score",
-        "current score",
-        "how many runs have been scored"
-    ]:
+    # Score questions
+    if (
+        "score" in q
+        or "how many runs" in q
+        or "runs has" in q
+        or "runs have" in q
+    ):
         return (
             f"The current score is "
             f"{facts['runs']}/{facts['wickets']} "
             f"after {facts['overs']} overs."
         )
 
-    if q in [
-        "how many wickets have fallen",
-        "how many wickets",
-        "wickets fallen"
-    ]:
+    # Wicket questions
+    if "wicket" in q:
         return f"The team has lost {facts['wickets']} wickets."
 
-    if q in [
-        "what is the current run rate",
-        "what is the run rate",
-        "current run rate"
-    ]:
+    # Run rate questions
+    if "run rate" in q:
         return f"The current run rate is {facts['run_rate']}."
 
-    if q in [
-        "how many overs have been completed",
-        "how many overs",
-        "current overs"
-    ]:
+    # Over questions
+    if "over" in q:
         return f"The match is currently at {facts['overs']} overs."
 
     return "I don't have enough stored match data to answer that yet."
