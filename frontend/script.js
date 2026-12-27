@@ -1011,3 +1011,62 @@ async function registerUser() {
         status.textContent = error.message;
     }
 }
+
+// ========================================
+// VOICE ASK THE MATCH
+// ========================================
+
+function startVoiceInput() {
+
+    const questionInput = document.getElementById("matchQuestion");
+    const micButton = document.getElementById("micButton");
+    const statusElement = document.getElementById("askStatus");
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        statusElement.textContent =
+            "Voice recognition is not supported by this browser.";
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+
+    recognition.lang = "en-IN";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    micButton.disabled = true;
+    micButton.textContent = "🎤";
+    statusElement.textContent = "Listening...";
+
+    recognition.onresult = function(event) {
+
+        const spokenQuestion =
+            event.results[0][0].transcript;
+
+        questionInput.value = spokenQuestion;
+
+        statusElement.textContent =
+            "Question captured! Press Ask or Enter.";
+
+    };
+
+    recognition.onerror = function(event) {
+
+        statusElement.textContent =
+            "Voice recognition error: " + event.error;
+
+    };
+
+    recognition.onend = function() {
+
+        micButton.disabled = false;
+        micButton.textContent = "🎙️";
+
+    };
+
+    recognition.start();
+}

@@ -327,37 +327,51 @@
                     <p>Questions about the game? Let's find out.</p>
                 </div>
 
-                <section class="ask-match">
+                
+<section class="ask-match">
 
-                    <div class="ask-input-container">
+    <div class="ask-input-container">
 
-                        <input
-                            type="text"
-                            id="matchQuestion"
-                            placeholder="e.g. What is the current score?"
-                            aria-label="Ask a question about the match"
-                        >
+        <input
+            type="text"
+            id="matchQuestion"
+            placeholder="e.g. What is the current score?"
+            aria-label="Ask a question about the match"
+            onkeydown="if(event.key === 'Enter') {
+                event.preventDefault();
+                askTheMatch();
+            }"
+        >
 
-                        <button id="askButton"
-                                onclick="askTheMatch()">
-                            Ask
-                        </button>
+        <button
+            id="micButton"
+            type="button"
+            onclick="startVoiceInput()"
+            aria-label="Ask using your voice"
+            title="Speak your question">
+            🎙️
+        </button>
 
-                    </div>
+        <button
+            id="askButton"
+            type="button"
+            onclick="askTheMatch()">
+            Ask
+        </button>
 
-                    <p id="askStatus"
-                       role="status"
-                       aria-live="polite">
-                    </p>
+    </div>
 
-                    <div id="askAnswer" class="ask-answer">
-                        Your answers will appear here.
-                    </div>
+    <p id="askStatus"
+       role="status"
+       aria-live="polite">
+    </p>
 
-                </section>
+    <div id="askAnswer" class="ask-answer">
+        Your answers will appear here.
+    </div>
 
-            </section>
-
+</section>
+</section>
 
             <!-- FAN ZONE VIEW -->
             <section class="page-view" id="view-fan-zone">
